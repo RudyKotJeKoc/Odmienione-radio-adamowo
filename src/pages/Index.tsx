@@ -8,79 +8,18 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
-
-// Kolory akcentów (do potwierdzenia z klientem)
-const MINT = '#3DF1C9'; // Arburg Industrial Mint (propozycja)
-const MAGENTA = '#FF2BA6'; // Daremon Magenta (propozycja)
-
-type CaseFile = {
-  id: string;
-  date: string; // ISO date
-  title: string;
-  summary: string;
-  tags: string[];
-  fileUrl?: string;
-};
-
-type Track = {
-  id: string;
-  title: string;
-  artist: string;
-  cover?: string;
-  url?: string; // stream lub plik
-  description?: string;
-  playlist?: string;
-};
-
-type Comment = {
-  id: string;
-  name: string;
-  message: string;
-  createdAt: number;
-  reactions: { up: number; down: number; laugh: number; angry: number };
-};
+import type { CaseFile, Comment, Track } from '@/lib/types';
+import { mockCaseFiles, mockNews, mockTracks } from '@/lib/mock-data';
+import { ReactionButton } from '@/components/dashboard/ReactionButton';
+import { CommentForm } from '@/components/dashboard/CommentForm';
+import { ArticleCard } from '@/components/dashboard/ArticleCard';
+import { ProductCard } from '@/components/dashboard/ProductCard';
 
 const STORAGE_KEYS = {
   STREAM_URL: 'ra_stream_url',
   COMMENTS: 'ra_comments',
   REACTIONS_PREFIX: 'ra_react_', // + content id
 };
-
-const mockNews = [
-  'Nowa audycja: Rompa Rampa — satyra i rytm',
-  'Publikacja: Analiza „Niebieska Karta” w kontekście spraw rodzinnych',
-  'Wywiad: DJ Bóbr o wolności słowa i literze prawa',
-];
-
-const mockCaseFiles: CaseFile[] = [
-  {
-    id: 'cf-2020-01',
-    date: '2020-05-12',
-    title: 'Darowizna nieruchomości — dokumentacja',
-    summary: 'Pełna dokumentacja darowizny, oryginały i odpisy.',
-    tags: ['darowizna', 'dokumenty'],
-  },
-  {
-    id: 'cf-2021-02',
-    date: '2021-09-28',
-    title: 'Postępowanie II K 568/21 — akta',
-    summary: 'Materiały z postępowania o sygnaturze II K 568/21.',
-    tags: ['II K 568/21', 'proces', 'akta'],
-  },
-  {
-    id: 'cf-2022-03',
-    date: '2022-02-10',
-    title: 'Niebieska Karta — interwencje i wnioski',
-    summary: 'Zestawienie interwencji oraz wniosków powiązanych.',
-    tags: ['Niebieska Karta', 'interwencje'],
-  },
-];
-
-const mockTracks: Track[] = [
-  { id: 't1', title: 'Rompa Rampa', artist: 'Radio Adamowo', description: 'Satyryczna audycja rytmiczna.' },
-  { id: 't2', title: 'Barbara Wiedźma', artist: 'Radio Adamowo', description: 'Mroczna ballada społeczna.' },
-  { id: 't3', title: 'DJ Bóbr — Sesja 001', artist: 'DJ Bóbr', description: 'Selektorska podróż przez eter.' },
-];
 
 function useLocalStorage<T>(key: string, initial: T) {
   const [value, setValue] = useState<T>(() => {
@@ -179,10 +118,9 @@ export default function RadioAdamowoDashboard() {
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div
-              className="w-8 h-8 rounded-full"
+              className="w-8 h-8 rounded-full shadow-[0_0_30px_#3DF1C966,0_0_24px_#FF2BA644]"
               style={{
-                background: `radial-gradient(40% 40% at 50% 50%, ${MINT} 0%, transparent 60%), radial-gradient(40% 40% at 70% 30%, ${MAGENTA} 0%, transparent 70%)`,
-                boxShadow: `0 0 30px ${MINT}66, 0 0 24px ${MAGENTA}44`,
+                background: `radial-gradient(40% 40% at 50% 50%, #3DF1C9 0%, transparent 60%), radial-gradient(40% 40% at 70% 30%, #FF2BA6 0%, transparent 70%)`,
               }}
               aria-hidden
             />
@@ -194,8 +132,7 @@ export default function RadioAdamowoDashboard() {
               onClick={() => {
                 if (streamUrl) playStream(streamUrl);
               }}
-              className="text-black font-semibold"
-              style={{ backgroundColor: MINT }}
+              className="text-black font-semibold bg-[#3DF1C9]"
             >
               Słuchaj na żywo
             </Button>
@@ -245,8 +182,7 @@ export default function RadioAdamowoDashboard() {
                       setStreamUrl(tempStreamUrl);
                       if (tempStreamUrl) playStream(tempStreamUrl);
                     }}
-                    className="text-black font-semibold"
-                    style={{ backgroundColor: MINT }}
+                    className="text-black font-semibold bg-[#3DF1C9]"
                   >
                     Ustaw i graj
                   </Button>
@@ -266,24 +202,17 @@ export default function RadioAdamowoDashboard() {
             </CardHeader>
             <CardContent>
               <div
-                className="relative overflow-hidden rounded-md border border-neutral-800"
-                style={{ boxShadow: `0 0 24px ${MAGENTA}22` }}
+                className="relative overflow-hidden rounded-md border border-neutral-800 shadow-[0_0_24px_#FF2BA622]"
               >
                 <div className="animate-[marquee_18s_linear_infinite] whitespace-nowrap py-3 px-4">
                   {mockNews.map((n, i) => (
                     <span key={i} className="mr-8 text-sm text-neutral-200">
-                      <span className="inline-block w-2 h-2 rounded-full mr-2" style={{ backgroundColor: MINT }} />
+                      <span className="inline-block w-2 h-2 rounded-full mr-2 bg-[#3DF1C9]" />
                       {n}
                     </span>
                   ))}
                 </div>
               </div>
-              <style>{`
-                @keyframes marquee {
-                  0% { transform: translateX(0%); }
-                  100% { transform: translateX(-50%); }
-                }
-              `}</style>
             </CardContent>
           </Card>
         </section>
@@ -326,7 +255,7 @@ export default function RadioAdamowoDashboard() {
                       <ol className="relative border-l border-neutral-800 pl-4">
                         {filteredCases.map((cf) => (
                           <li key={cf.id} className="mb-6 ml-2">
-                            <div className="absolute -left-1.5 mt-1.5 w-3 h-3 rounded-full" style={{ backgroundColor: MAGENTA }} />
+                            <div className="absolute -left-1.5 mt-1.5 w-3 h-3 rounded-full bg-[#FF2BA6]" />
                             <div className="flex items-center gap-2">
                               <time className="text-sm text-neutral-400 w-28 shrink-0">{new Date(cf.date).toLocaleDateString('pl-PL')}</time>
                               <Button
@@ -370,8 +299,7 @@ export default function RadioAdamowoDashboard() {
                         href={activeCase.fileUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-2 text-sm underline"
-                        style={{ color: MINT }}
+                        className="inline-flex items-center gap-2 text-sm underline text-[#3DF1C9]"
                       >
                         Otwórz dokument
                       </a>
@@ -396,7 +324,7 @@ export default function RadioAdamowoDashboard() {
                         <div
                           className="h-36 w-full"
                           style={{
-                            background: `linear-gradient(135deg, ${MINT}22, transparent 40%), linear-gradient(225deg, ${MAGENTA}22, transparent 50%)`,
+                            background: `linear-gradient(135deg, #3DF1C922, transparent 40%), linear-gradient(225deg, #FF2BA622, transparent 50%)`,
                           }}
                         />
                         <div className="p-3 space-y-2">
@@ -407,8 +335,7 @@ export default function RadioAdamowoDashboard() {
                             </div>
                             <Button
                               size="sm"
-                              className="text-black"
-                              style={{ backgroundColor: MINT }}
+                              className="text-black bg-[#3DF1C9]"
                               onClick={() => setTrackAsStream({ ...t, url: t.url || streamUrl })}
                               title="Odtwórz (użyje aktualnego URL streamu, jeśli track url brak)"
                             >
@@ -494,7 +421,7 @@ export default function RadioAdamowoDashboard() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="flex flex-wrap gap-2">
-                    <Button className="text-black" style={{ backgroundColor: MINT }}>
+                    <Button className="text-black bg-[#3DF1C9]">
                       Wesprzyj na Patronite
                     </Button>
                     <Button variant="outline" className="border-neutral-700 hover:bg-neutral-800">
@@ -541,101 +468,6 @@ export default function RadioAdamowoDashboard() {
           © {new Date().getFullYear()} Radio Adamowo. Wszelkie prawa zastrzeżone.
         </div>
       </footer>
-    </div>
-  );
-}
-
-function ReactionButton({ label, count, onClick }: { label: string; count: number; onClick: () => void }) {
-  return (
-    <Button variant="ghost" size="sm" className="hover:bg-neutral-900 gap-2" onClick={onClick}>
-      <span>{label}</span>
-      <span className="text-xs text-neutral-400">{count}</span>
-    </Button>
-  );
-}
-
-function CommentForm({ onSubmit }: { onSubmit: (name: string, message: string) => void }) {
-  const [name, setName] = useState('');
-  const [message, setMessage] = useState('');
-  return (
-    <div className="grid md:grid-cols-[200px,1fr,auto] gap-3">
-      <div className="space-y-2">
-        <Label htmlFor="cf-name">Imię/Nick</Label>
-        <Input
-          id="cf-name"
-          placeholder="Twoje imię"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="bg-neutral-900 border-neutral-800"
-        />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="cf-msg">Wiadomość</Label>
-        <Textarea
-          id="cf-msg"
-          placeholder="Zostaw komentarz..."
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          className="bg-neutral-900 border-neutral-800 min-h-[46px]"
-        />
-      </div>
-      <div className="flex items-end">
-        <Button
-          className="text-black font-semibold"
-          style={{ backgroundColor: '#3DF1C9' }}
-          onClick={() => {
-            onSubmit(name, message);
-            setMessage('');
-          }}
-        >
-          Wyślij
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-function ArticleCard({
-  title,
-  summary,
-  tags,
-  link,
-}: {
-  title: string;
-  summary: string;
-  tags: string[];
-  link: string;
-}) {
-  return (
-    <div className="p-4 rounded-lg border border-neutral-800 bg-neutral-950/60">
-      <h3 className="font-medium">{title}</h3>
-      <p className="text-sm text-neutral-300 mt-1">{summary}</p>
-      <div className="mt-2 flex gap-2 flex-wrap">
-        {tags.map((t) => (
-          <Badge key={t} variant="secondary" className="bg-neutral-800 border border-neutral-700 text-neutral-200">
-            {t}
-          </Badge>
-        ))}
-      </div>
-      <div className="mt-3">
-        <a href={link} className="text-sm underline" style={{ color: MINT }}>
-          Czytaj więcej
-        </a>
-      </div>
-    </div>
-  );
-}
-
-function ProductCard({ name, price }: { name: string; price: string }) {
-  return (
-    <div className="p-4 rounded-lg border border-neutral-800 bg-neutral-950/60">
-      <h3 className="font-medium">{name}</h3>
-      <p className="text-sm text-neutral-400 mt-1">{price}</p>
-      <div className="mt-3">
-        <Button variant="outline" className="border-neutral-700 hover:bg-neutral-800">
-          Dodaj do koszyka
-        </Button>
-      </div>
     </div>
   );
 }
